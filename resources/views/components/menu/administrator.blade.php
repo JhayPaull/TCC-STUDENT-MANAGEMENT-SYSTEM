@@ -1,0 +1,96 @@
+<!-- MANAGE SYSTEM -->
+<li class="slide__category" style="color: #6b7280 !important; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px;">
+    <span class="category-name">SYSTEM ADMINISTRATION</span>
+</li>
+<li class="slide">
+    <a href="{{ route('user-management.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-people-fill" style="color: #dc2626;"></i>
+        <span class="side-menu__label">All Users Management</span>
+    </a>
+</li>
+<li class="slide">
+    <a href="{{ route('registrar-management.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-person-gear" style="color: #dc2626;"></i>
+        <span class="side-menu__label">Manage Registrars</span>
+    </a>
+</li>
+
+<!-- MANAGE REGISTRAR FUNCTIONS -->
+<li class="slide__category" style="color: #6b7280 !important; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px;">
+    <span class="category-name">REGISTRAR FUNCTIONS</span>
+</li>
+<li class="slide">
+    <a href="{{ route('registrar.user-creation-dashboard') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-person-plus-fill" style="color: #10b981;"></i>
+        <span class="side-menu__label">Create Users</span>
+    </a>
+</li>
+<li class="slide">
+    <a href="{{ route('enrollment.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-person-plus" style="color: #6366f1;"></i>
+        <span class="side-menu__label">Enrollment Process</span>
+    </a>
+</li>
+
+<!-- MANAGE ENTITIES -->
+<li class="slide__category" style="color: #6b7280 !important; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px;">
+    <span class="category-name">MANAGE ENTITIES</span>
+</li>
+<li class="slide">
+    <a href="{{ route('faculty.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-person-bounding-box" style="color: #6366f1;"></i>
+        <span class="side-menu__label">Manage Faculty</span>
+    </a>
+</li>
+<li class="slide">
+    <a href="{{ route('students.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-people" style="color: #6366f1;"></i>
+        <span class="side-menu__label">Manage Students</span>
+    </a>
+</li>
+
+<!-- MANAGE MODULES -->
+<li class="slide__category" style="color: #6b7280 !important; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px;">
+    <span class="category-name">MANAGE MODULES</span>
+</li>
+<li class="slide">
+    <a href="{{ route('subjects.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-collection" style="color: #6366f1;"></i>
+        <span class="side-menu__label">Manage Subjects</span>
+    </a>
+</li>
+<li class="slide">
+    <a href="{{ route('sections.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-intersect" style="color: #6366f1;"></i>
+        <span class="side-menu__label">Manage Sections</span>
+    </a>
+</li>
+<li class="slide">
+    <a href="{{ route('courses.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-layers" style="color: #6366f1;"></i>
+        <span class="side-menu__label">Manage Courses</span>
+    </a>
+</li>
+<li class="slide">
+    <a href="{{ route('departments.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-houses" style="color: #6366f1;"></i>
+        <span class="side-menu__label">Manage Departments</span>
+    </a>
+</li>
+
+<!-- SYSTEM REPORTS -->
+<li class="slide__category" style="color: #6b7280 !important; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px;">
+    <span class="category-name">SYSTEM REPORTS</span>
+</li>
+<li class="slide">
+    <a href="{{ route('grades.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-bar-chart" style="color: #8b5cf6;"></i>
+        <span class="side-menu__label">Grade Reports</span>
+    </a>
+</li>
+<li class="slide">
+    <a href="#" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-graph-up" style="color: #8b5cf6;"></i>
+        <span class="side-menu__label">System Analytics</span>
+    </a>
+</li>
