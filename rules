@@ -1,0 +1,362 @@
+Excellent — here’s the **final, complete prompt rule set** for creating a **fully normalized and relational Student Information System (SIS)** in **Laravel 12 + Tailwind CSS**, **without AJAX, Fetch, or any JavaScript dependency**.
+
+This version includes:
+
+* ✅ Clear development rules
+* ✅ Fully normalized relational database design (3NF)
+* ✅ Proper entity relationships (1:N, N:M)
+* ✅ Route and structure setup for Admin, Registrar, Instructor, and Student roles
+
+---
+
+# 🎓 Prompt Rules for Developing a Normalized Student Information System
+
+**Framework:** Laravel 12
+**Front-End:** Tailwind CSS (no JS frameworks)
+**Database:** MySQL or MariaDB
+**Architecture:** MVC (Model–View–Controller)
+
+---
+
+## ⚙️ CORE TECHNOLOGIES
+
+* **Laravel 12** for backend logic, authentication, and routing.
+* **Blade Templates** for front-end rendering.
+* **Tailwind CSS** for UI styling and responsiveness.
+* **Eloquent ORM** for database relationships.
+* **Laravel Migrations & Seeders** for database setup.
+* **RESTful routes and controllers** for CRUD operations.
+
+---
+
+## 🚫 RESTRICTIONS (STRICT)
+
+* ❌ **No AJAX, Fetch API, or Axios**
+* ❌ **No Vue.js, React, Alpine.js, Livewire, or Inertia.js**
+* ❌ **No inline `<script>` tags or JavaScript-driven CRUD/UI**
+* ❌ **No dynamic loading, modals, or client-side validation**
+* ✅ All data handling must use **standard Laravel form submissions**
+* ✅ All interactivity handled server-side through full page reloads
+
+---
+
+## 🧍‍♂️ USER ROLES AND PERMISSIONS
+
+| Role           | Responsibilities                                                |
+| -------------- | --------------------------------------------------------------- |
+| **Admin**      | Manage all users, departments, courses, and subjects.           |
+| **Registrar**  | Register students, handle enrollments, encode academic records. |
+| **Instructor** | Manage assigned classes, record grades and attendance.          |
+| **Student**    | View enrolled subjects, grades, and announcements.              |
+
+---
+
+## 🧱 NORMALIZED DATABASE DESIGN (3NF)
+
+### **Entity Relationship Overview**
+
+Each table is atomic, with foreign keys linking related entities.
+Primary keys use `id` (auto-increment), and foreign keys enforce referential integrity.
+
+---
+
+### **1. users**
+
+Stores all system accounts.
+
+| Column                  | Type                                             | Description        |
+| ----------------------- | ------------------------------------------------ | ------------------ |
+| id                      | BIGINT (PK)                                      | Auto increment     |
+| name                    | VARCHAR(255)                                     | Full name          |
+| email                   | VARCHAR(255), UNIQUE                             | Login credential   |
+| password                | VARCHAR(255)                                     | Hashed password    |
+| role                    | ENUM('admin','registrar','instructor','student') | Access level       |
+| created_at / updated_at | TIMESTAMP                                        | Laravel timestamps |
+
+**Relationships:**
+
+* One-to-One with `students` (if role = student)
+* One-to-One with `instructors` (if role = instructor)
+
+---
+
+### **2. departments**
+
+| Column | Type         | Description     |
+| ------ | ------------ | --------------- |
+| id     | BIGINT (PK)  | Auto increment  |
+| name   | VARCHAR(255) | Department name |
+
+**Relationships:**
+
+* One-to-Many → `courses`
+* One-to-Many → `instructors`
+
+---
+
+### **3. courses**
+
+| Column        | Type                         | Description           |
+| ------------- | ---------------------------- | --------------------- |
+| id            | BIGINT (PK)                  | Auto increment        |
+| department_id | BIGINT (FK → departments.id) | Belongs to department |
+| course_code   | VARCHAR(50)                  | Unique course code    |
+| course_name   | VARCHAR(255)                 | Full course name      |
+
+**Relationships:**
+
+* Belongs to → `departments`
+* One-to-Many → `students`
+* One-to-Many → `subjects`
+
+---
+
+### **4. subjects**
+
+| Column       | Type                     | Description     |
+| ------------ | ------------------------ | --------------- |
+| id           | BIGINT (PK)              | Auto increment  |
+| course_id    | BIGINT (FK → courses.id) | Related course  |
+| subject_code | VARCHAR(50), UNIQUE      | Subject code    |
+| title        | VARCHAR(255)             | Subject title   |
+| units        | INT                      | Number of units |
+
+**Relationships:**
+
+* Belongs to → `courses`
+* Many-to-Many → `instructors` (through `subject_instructor`)
+* Many-to-Many → `students` (through `enrollments`)
+
+---
+
+### **5. instructors**
+
+| Column          | Type                         | Description         |
+| --------------- | ---------------------------- | ------------------- |
+| id              | BIGINT (PK)                  | Auto increment      |
+| user_id         | BIGINT (FK → users.id)       | Linked user account |
+| employee_number | VARCHAR(50), UNIQUE          | Employee number     |
+| department_id   | BIGINT (FK → departments.id) | Department assigned |
+
+**Relationships:**
+
+* Belongs to → `users`
+* Belongs to → `departments`
+* Many-to-Many → `subjects` (via `subject_instructor`)
+
+---
+
+### **6. subject_instructor (pivot)**
+
+| Column        | Type                         | Description         |
+| ------------- | ---------------------------- | ------------------- |
+| id            | BIGINT (PK)                  | Auto increment      |
+| subject_id    | BIGINT (FK → subjects.id)    | Assigned subject    |
+| instructor_id | BIGINT (FK → instructors.id) | Assigned instructor |
+
+**Relationships:**
+
+* Belongs to → `subjects`
+* Belongs to → `instructors`
+
+---
+
+### **7. students**
+
+| Column         | Type                                  | Description              |
+| -------------- | ------------------------------------- | ------------------------ |
+| id             | BIGINT (PK)                           | Auto increment           |
+| user_id        | BIGINT (FK → users.id)                | Linked user              |
+| student_number | VARCHAR(50), UNIQUE                   | Generated student number |
+| course_id      | BIGINT (FK → courses.id)              | Enrolled course          |
+| year_level     | INT                                   | Year standing            |
+| status         | ENUM('active','inactive','graduated') | Academic status          |
+
+**Relationships:**
+
+* Belongs to → `users`
+* Belongs to → `courses`
+* One-to-Many → `enrollments`
+
+---
+
+### **8. enrollments**
+
+| Column                  | Type                         | Description         |
+| ----------------------- | ---------------------------- | ------------------- |
+| id                      | BIGINT (PK)                  | Auto increment      |
+| student_id              | BIGINT (FK → students.id)    | Enrolled student    |
+| subject_id              | BIGINT (FK → subjects.id)    | Subject enrolled    |
+| instructor_id           | BIGINT (FK → instructors.id) | Instructor teaching |
+| semester                | ENUM('1st','2nd','summer')   | Semester enrolled   |
+| school_year             | VARCHAR(20)                  | Academic year       |
+| created_at / updated_at | TIMESTAMP                    | Laravel timestamps  |
+
+**Relationships:**
+
+* Belongs to → `students`
+* Belongs to → `subjects`
+* Belongs to → `instructors`
+* One-to-One → `grades`
+
+---
+
+### **9. grades**
+
+| Column        | Type                         | Description          |
+| ------------- | ---------------------------- | -------------------- |
+| id            | BIGINT (PK)                  | Auto increment       |
+| enrollment_id | BIGINT (FK → enrollments.id) | Enrollment reference |
+| prelim        | DECIMAL(5,2)                 | Prelim grade         |
+| midterm       | DECIMAL(5,2)                 | Midterm grade        |
+| final         | DECIMAL(5,2)                 | Final grade          |
+| remarks       | VARCHAR(50)                  | Pass/Fail/Incomplete |
+
+**Relationships:**
+
+* Belongs to → `enrollments`
+
+---
+
+### **10. announcements**
+
+| Column                  | Type                   | Description        |
+| ----------------------- | ---------------------- | ------------------ |
+| id                      | BIGINT (PK)            | Auto increment     |
+| title                   | VARCHAR(255)           | Announcement title |
+| content                 | TEXT                   | Content body       |
+| posted_by               | BIGINT (FK → users.id) | Who posted         |
+| created_at / updated_at | TIMESTAMP              | Laravel timestamps |
+
+**Relationships:**
+
+* Belongs to → `users`
+
+---
+
+## 🔗 RELATIONSHIP SUMMARY
+
+* `users` → `students` (1:1)
+* `users` → `instructors` (1:1)
+* `departments` → `courses` (1:N)
+* `courses` → `subjects` (1:N)
+* `courses` → `students` (1:N)
+* `subjects` ↔ `instructors` (N:M via `subject_instructor`)
+* `students` ↔ `subjects` (N:M via `enrollments`)
+* `enrollments` → `grades` (1:1)
+
+---
+
+## 🧩 ROUTE STRUCTURE (Example)
+
+``php
+// routes/web.php
+use App\Http\Controllers\{
+    AdminController, RegistrarController, InstructorController, StudentController,
+    CourseController, SubjectController, EnrollmentController, AnnouncementController
+};
+
+Route::get('/', fn() => view('welcome'));
+Auth::routes();
+
+// Admin routes
+Route::middleware(['auth', 'role:admin'])->group(function() {
+    Route::resource('departments', DepartmentController::class);
+    Route::resource('courses', CourseController::class);
+    Route::resource('subjects', SubjectController::class);
+    Route::resource('users', AdminController::class);
+    Route::resource('announcements', AnnouncementController::class);
+});
+
+// Registrar routes
+Route::middleware(['auth', 'role:registrar'])->group(function() {
+    Route::resource('students', StudentController::class);
+    Route::resource('enrollments', EnrollmentController::class);
+});
+
+// Instructor routes
+Route::middleware(['auth', 'role:instructor'])->group(function() {
+    Route::get('instructor/classes', [InstructorController::class, 'classes']);
+    Route::post('grades/update/{id}', [InstructorController::class, 'updateGrades'])->name('grades.update');
+});
+
+// Student routes
+Route::middleware(['auth', 'role:student'])->group(function() {
+    Route::get('student/dashboard', [StudentController::class, 'dashboard']);
+    Route::get('student/grades', [StudentController::class, 'grades']);
+});
+```
+
+---
+
+## 🧾 FORM EXAMPLE (Enrollment)
+
+```
+@extends('layouts.app')
+
+@section('content')
+<div class="max-w-xl mx-auto bg-white p-6 shadow rounded-lg">
+    <h2 class="text-2xl font-bold mb-4">Enroll Student</h2>
+
+    <form method="POST" action="{{ route('enrollments.store') }}" class="space-y-4">
+        @csrf
+        <div>
+            <label class="block text-gray-700">Student</label>
+            <select name="student_id" class="w-full border rounded p-2">
+                @foreach($students as $student)
+                    <option value="{{ $student->id }}">{{ $student->user->name }} - {{ $student->student_number }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="block text-gray-700">Subject</label>
+            <select name="subject_id" class="w-full border rounded p-2">
+                @foreach($subjects as $subject)
+                    <option value="{{ $subject->id }}">{{ $subject->subject_code }} - {{ $subject->title }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="block text-gray-700">Instructor</label>
+            <select name="instructor_id" class="w-full border rounded p-2">
+                @foreach($instructors as $instructor)
+                    <option value="{{ $instructor->id }}">{{ $instructor->user->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-gray-700">Semester</label>
+                <select name="semester" class="w-full border rounded p-2">
+                    <option>1st</option>
+                    <option>2nd</option>
+                    <option>Summer</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-gray-700">School Year</label>
+                <input type="text" name="school_year" placeholder="e.g. 2025-2026" class="w-full border rounded p-2">
+            </div>
+        </div>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+            Enroll
+        </button>
+    </form>
+</div>
+@endsection
+```
+
+---
+
+## ✅ LARAVEL BEST PRACTICES
+
+* Use **Form Requests** for validation.
+* Use **resourceful controllers** for CRUD.
+* Use **middleware for role access control.**
+* Use **Blade layouts** for UI consistency.
+* Use **pagination** for lists (server-side).
+* Use **CSRF protection** on all forms.
+
+---
+
+Would you like me to generate a **downloadable Word (.docx)** version of this — formatted as a **developer guide / system specification** (with tables and sections)? It will be clean and ready to hand to a developer or include in your documentation.
