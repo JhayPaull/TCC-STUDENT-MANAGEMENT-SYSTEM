@@ -7,7 +7,7 @@ These instructions ensure the Laravel Student Management System can be deployed 
 1. **PHP Version**: PHP 8.2 or higher must be installed
 2. **Composer**: PHP dependency manager must be available
 3. **Node.js**: Required for frontend asset compilation (version 16 or higher)
-4. **Database**: SQLite (default) or MySQL/PostgreSQL
+4. **Database**: MySQL (via XAMPP/phpMyAdmin)
 
 ## Setup Instructions
 
@@ -16,7 +16,17 @@ These instructions ensure the Laravel Student Management System can be deployed 
 - Ensure all files are preserved with their original structure
 - Do not modify the directory structure
 
-### 2. Dependency Installation
+### 2. XAMPP Setup
+- Install XAMPP if not already installed
+- Start Apache and MySQL services in XAMPP Control Panel
+- Access phpMyAdmin at `http://localhost/phpmyadmin`
+
+### 3. Database Creation
+- Open phpMyAdmin at `http://localhost/phpmyadmin`
+- Create a new database named `db_tcc_sis`
+- No need to create tables manually - Laravel migrations will handle this
+
+### 4. Dependency Installation
 Open a terminal in the project root directory and run:
 ```bash
 # Install PHP dependencies
@@ -26,7 +36,7 @@ composer install
 npm install
 ```
 
-### 3. Environment Configuration
+### 5. Environment Configuration
 ```bash
 # Copy the example environment file
 cp .env.example .env
@@ -35,13 +45,13 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-### 4. Database Setup
+### 6. Database Setup
 ```bash
 # Run database migrations
 php artisan migrate
 ```
 
-### 5. Running the Application
+### 7. Running the Application
 You have two options to run the application:
 
 **Option A: Run servers separately (recommended for development)**
@@ -92,7 +102,7 @@ composer run dev
 - For permission errors: Ensure `storage/` and `bootstrap/cache/` directories are writable
 - For class not found errors: Run `composer dump-autoload`
 - For frontend asset issues: Clear npm cache and reinstall dependencies
-- For database connection errors: Verify database credentials and server status
+- For database connection errors: Verify MySQL is running in XAMPP and credentials are correct
 
 ### Compatibility Verification
 - Test application functionality after each deployment

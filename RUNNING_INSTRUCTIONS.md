@@ -8,11 +8,21 @@ Before running the application, ensure you have the following installed:
 - PHP 8.2 or higher
 - Composer (PHP dependency manager)
 - Node.js and npm
-- SQLite (default database) or MySQL/PostgreSQL
+- XAMPP with MySQL (database server)
 
 ## Installation Steps
 
-### 1. Install Dependencies
+### 1. XAMPP Setup
+- Install XAMPP if not already installed
+- Start Apache and MySQL services in XAMPP Control Panel
+- Access phpMyAdmin at `http://localhost/phpmyadmin`
+
+### 2. Database Creation
+- Open phpMyAdmin at `http://localhost/phpmyadmin`
+- Create a new database named `db_tcc_sis`
+- No need to create tables manually - Laravel migrations will handle this
+
+### 3. Install Dependencies
 
 Open your terminal in the project root directory and run:
 
@@ -24,7 +34,7 @@ composer install
 npm install
 ```
 
-### 2. Configure Environment
+### 4. Configure Environment
 
 ```bash
 # Copy the example environment file
@@ -34,7 +44,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-### 3. Set Up Database
+### 5. Set Up Database
 
 ```bash
 # Run database migrations
@@ -89,6 +99,11 @@ npm install
 # Autoload classes
 composer dump-autoload
 ```
+
+### Database Connection Issues
+- Ensure MySQL is running in XAMPP
+- Verify database credentials in `.env` file
+- Check that the `db_tcc_sis` database exists in phpMyAdmin
 
 ### Create Default Admin User
 ```bash
