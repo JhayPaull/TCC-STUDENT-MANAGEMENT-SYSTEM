@@ -8,6 +8,7 @@ use App\Models\Subject;
 use App\Models\Enrollment;
 use App\Models\User;
 use App\Models\YearSubject;
+use App\Models\Attendance; // Added Attendance model
 use App\Services\IdGenerationService;
 use App\Services\PasswordGenerationService;
 use Illuminate\Http\Request;
@@ -66,6 +67,7 @@ class StudentController extends Controller
             Student::create([
                 'name' => $validated['name'],
                 'gender' => $validated['gender'],
+                'email' => $validated['email'],
                 'dob' => $validated['dob'],
                 'age' => $validated['age'],
                 'student_id' => $studentId,
@@ -85,6 +87,7 @@ class StudentController extends Controller
             Student::create([
                 'name' => $validated['name'],
                 'gender' => $validated['gender'],
+                'email' => $validated['email'],
                 'dob' => $validated['dob'],
                 'age' => $validated['age'],
                 'department_id' => $validated['department_id'],
@@ -111,6 +114,41 @@ class StudentController extends Controller
     }
     
     /**
+     * Display student's attendance records
+     */
+    public function attendance()
+    {
+        $user = Auth::user();
+        Log::info('Accessing attendance for user: ' . $user->id);
+        
+        $student = $this->getAuthenticatedStudent();
+        
+        if (!$student) {
+            Log::error('Student profile not found for user: ' . $user->id);
+            return redirect()->route('dashboard')->with('error', 'Student profile not found. Please contact administrator.');
+        }
+        
+        // Get attendance records for this student
+        $attendances = Attendance::where('student_id', $student->id)
+                                ->with(['subject'])
+                                ->latest()
+                                ->paginate(20);
+        
+        // Get attendance statistics
+        $totalAttendance = Attendance::where('student_id', $student->id)->count();
+        $presentAttendance = Attendance::where('student_id', $student->id)->where('status', 'present')->count();
+        $attendancePercentage = $totalAttendance > 0 ? round(($presentAttendance / $totalAttendance) * 100, 2) : 0;
+        
+        // Get statistics for sidebar
+        $stats = $this->getStudentStats($student);
+        
+        return view('modules.student.attendance', array_merge(
+            compact('attendances', 'student', 'totalAttendance', 'presentAttendance', 'attendancePercentage'),
+            $stats
+        ));
+    }
+    
+    /**
      * Get student statistics for sidebar
      */
     private function getStudentStats($student)
@@ -118,10 +156,17 @@ class StudentController extends Controller
         $enrollments = Enrollment::where('student_id', $student->id)->get();
         $grades = Grade::where('student_id', $student->id)->get();
         
+        // Get attendance statistics
+        $totalAttendance = Attendance::where('student_id', $student->id)->count();
+        $presentAttendance = Attendance::where('student_id', $student->id)->where('status', 'present')->count();
+        $attendancePercentage = $totalAttendance > 0 ? ($presentAttendance / $totalAttendance) * 100 : 0;
+        
         return [
             'enrollmentCount' => $enrollments->count(),
             'completedCount' => $grades->where('grade', '>=', 75)->count(),
-            'averageGrade' => $grades->count() > 0 ? $grades->avg('grade') : 0.00
+            'averageGrade' => $grades->count() > 0 ? $grades->avg('grade') : 0.00,
+            'attendancePercentage' => round($attendancePercentage, 2),
+            'totalAttendance' => $totalAttendance
         ];
     }
     
@@ -133,7 +178,7 @@ class StudentController extends Controller
         $user = Auth::user();
         Log::info('Getting authenticated student for user: ' . $user->id . ' with generated_id: ' . ($user->generated_id ?? 'null'));
         
-        // First try the relationship
+        // First try the relationship (this should work if data is correct)
         $student = $user->student;
         if ($student) {
             Log::info('Found student via relationship: ' . $student->id);
@@ -194,9 +239,11 @@ class StudentController extends Controller
                                     ->get();
             
             // Get year subjects for this student's department and year level
+            // Limit to 15 subjects maximum
             $yearSubjects = YearSubject::where('department_id', $student->department_id)
                                      ->where('year_level', $student->year_level ?? 1)
                                      ->with('subject')
+                                     ->limit(15)
                                      ->get();
             
             Log::info('Found ' . $enrollments->count() . ' enrollments for student: ' . $student->id);
@@ -320,6 +367,94 @@ class StudentController extends Controller
             compact('student'),
             $stats
         ));
+    }
+    
+    /**
+     * Display enrollment form for student
+     */
+    public function enroll()
+    {
+        $user = Auth::user();
+        Log::info('Accessing enrollment for user: ' . $user->id);
+        
+        $student = $this->getAuthenticatedStudent();
+        
+        if (!$student) {
+            Log::error('Student profile not found for user: ' . $user->id);
+            return redirect()->route('dashboard')->with('error', 'Student profile not found. Please contact administrator.');
+        }
+        
+        // Get available subjects for this student's department and year level
+        $availableSubjects = YearSubject::where('department_id', $student->department_id)
+                                     ->where('year_level', $student->year_level ?? 1)
+                                     ->with('subject')
+                                     ->get();
+        
+        // Get already enrolled subjects
+        $enrolledSubjectIds = Enrollment::where('student_id', $student->id)
+                                     ->pluck('subject_id')
+                                     ->toArray();
+        
+        // Get statistics for sidebar
+        $stats = $this->getStudentStats($student);
+        
+        return view('modules.student.enroll', array_merge(
+            compact('student', 'availableSubjects', 'enrolledSubjectIds'),
+            $stats
+        ));
+    }
+    
+    /**
+     * Process student enrollment
+     */
+    public function processEnroll(Request $request)
+    {
+        $user = Auth::user();
+        Log::info('Processing enrollment for user: ' . $user->id);
+        
+        $student = $this->getAuthenticatedStudent();
+        
+        if (!$student) {
+            Log::error('Student profile not found for user: ' . $user->id);
+            return redirect()->route('dashboard')->with('error', 'Student profile not found. Please contact administrator.');
+        }
+        
+        // Validate request
+        $request->validate([
+            'subject_ids' => 'required|array',
+            'subject_ids.*' => 'exists:subjects,id',
+            'academic_year' => 'required|string|max:20',
+            'semester' => 'required|in:1st,2nd,Summer',
+        ]);
+        
+        // Enroll student in selected subjects
+        $enrollmentDate = now();
+        $enrolledCount = 0;
+        
+        foreach ($request->subject_ids as $subjectId) {
+            // Check if student is already enrolled in this subject for this academic year and semester
+            $existingEnrollment = Enrollment::where('student_id', $student->id)
+                ->where('subject_id', $subjectId)
+                ->where('academic_year', $request->academic_year)
+                ->where('semester', $request->semester)
+                ->first();
+            
+            if (!$existingEnrollment) {
+                Enrollment::create([
+                    'student_id' => $student->id,
+                    'subject_id' => $subjectId,
+                    'enrollment_date' => $enrollmentDate,
+                    'academic_year' => $request->academic_year,
+                    'semester' => $request->semester,
+                    'status' => 'active'
+                ]);
+                
+                $enrolledCount++;
+            }
+        }
+        
+        return redirect()->route('student.subjects')
+            ->with('success', "Successfully enrolled in {$enrolledCount} subjects!");
     }
     
     /**

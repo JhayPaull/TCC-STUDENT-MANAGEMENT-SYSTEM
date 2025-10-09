@@ -264,6 +264,7 @@ class RegistrarController extends Controller
         Student::create([
             'name' => $request->name,
             'gender' => $request->gender,
+            'email' => $request->email,
             'dob' => $request->dob,
             'age' => $request->age,
             'student_id' => $studentId,

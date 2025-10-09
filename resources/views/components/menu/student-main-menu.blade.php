@@ -22,7 +22,7 @@
                     <div class="relative" x-data="{ open: false }">
                         <button @click="open = !open" 
                                 class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium 
-                                       {{ request()->routeIs('student.subjects') || request()->routeIs('student.course-history') ? 'border-purple-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' }}">
+                                       {{ request()->routeIs('student.subjects') || request()->routeIs('student.enroll') || request()->routeIs('student.course-history') ? 'border-purple-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' }}">
                             Manage Modules
                             <svg class="ml-1 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
@@ -33,6 +33,10 @@
                              @click.away="open = false"
                              class="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50">
                             <div class="py-1">
+                                <a href="{{ route('student.enroll') }}" 
+                                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                    <i class="bi bi-person-plus mr-2"></i>Enroll to Semester
+                                </a>
                                 <a href="{{ route('student.subjects') }}" 
                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                                     <i class="bi bi-layers mr-2"></i>My Subjects
@@ -117,9 +121,9 @@
                             <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                                 <i class="bi bi-person-gear mr-2"></i>Profile Settings
                             </a>
-                            <form method="POST" action="{{ route('logout') }}" x-data>
+                            <form method="POST" action="{{ route('custom.logout') }}" x-data>
                                 @csrf
-                                <a href="{{ route('logout') }}" 
+                                <a href="{{ route('custom.logout') }}" 
                                    @click.prevent="$root.submit();" 
                                    class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100">
                                     <i class="bi bi-box-arrow-right mr-2"></i>Log Out
@@ -149,6 +153,11 @@
             </a>
             
             <!-- Mobile Manage Modules -->
+            <a href="{{ route('student.enroll') }}" 
+               class="block pl-3 pr-4 py-2 border-l-4 text-base font-medium 
+                      {{ request()->routeIs('student.enroll') ? 'bg-purple-50 border-purple-500 text-purple-700' : 'border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800' }}">
+                <i class="bi bi-person-plus mr-2"></i>Enroll to Semester
+            </a>
             <a href="{{ route('student.subjects') }}" 
                class="block pl-3 pr-4 py-2 border-l-4 text-base font-medium 
                       {{ request()->routeIs('student.subjects') ? 'bg-purple-50 border-purple-500 text-purple-700' : 'border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800' }}">
@@ -191,9 +200,9 @@
                     <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100">
                         <i class="bi bi-person-gear mr-2"></i>Profile Settings
                     </a>
-                    <form method="POST" action="{{ route('logout') }}" x-data>
+                    <form method="POST" action="{{ route('custom.logout') }}" x-data>
                         @csrf
-                        <a href="{{ route('logout') }}" 
+                        <a href="{{ route('custom.logout') }}" 
                            @click.prevent="$root.submit();" 
                            class="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100">
                             <i class="bi bi-box-arrow-right mr-2"></i>Log Out

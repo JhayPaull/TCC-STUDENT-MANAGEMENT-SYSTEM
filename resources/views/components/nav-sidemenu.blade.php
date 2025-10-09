@@ -24,28 +24,14 @@
                     </a>
                 </li>
                 
-                <!-- Student Menu -->
-                @php
-                    $role = Auth::user()->role ?? 'Registrar';
-                @endphp
-                
-                @if($role === 'Student')
-                    @include('components.menu.student')
-                @else
-                    @if($role === 'Administrator')
-                        <!-- Administrator Menu -->
-                        @include('components.menu.administrator')
-                    @elseif($role === 'Registrar')
-                        <!-- Registrar Menu -->
-                        @include('components.menu.registrar')
-                    @elseif($role === 'Faculty')
-                        <!-- Faculty/Instructor Menu -->
-                        @include('components.menu.faculty')
-                    @else
-                        <!-- Default Registrar Menu -->
-                        @include('components.menu.registrar')
-                    @endif
-                @endif
+                <!-- Role-based Menu -->
+                @auth
+                    @php
+                        $role = Auth::user()->role ?? 'Registrar';
+                    @endphp
+                    
+                    <x-role-based-menu :role="$role" />
+                @endauth
             </ul>
             <div class="slide-right" id="slide-right"><svg xlmns="http://www.w3.org/2000/svg" fill="#7b8191"
                     width="24" height="24" viewBox="0 0 24 24">

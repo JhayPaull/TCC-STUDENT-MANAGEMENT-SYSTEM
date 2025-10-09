@@ -21,7 +21,7 @@
             </div>
 
             <!-- Statistics Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                 <!-- Enrolled Subjects Card -->
                 <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6 card-hover">
                     <div class="flex items-center justify-between">
@@ -63,10 +63,24 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Attendance Card -->
+                <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900">Attendance</h3>
+                            <p class="text-3xl font-bold text-orange-600">{{ $attendancePercentage ?? 0 }}%</p>
+                            <p class="text-sm text-gray-500">Classes attended</p>
+                        </div>
+                        <div class="bg-orange-100 p-3 rounded-full">
+                            <i class="bi bi-calendar-check text-2xl text-orange-600"></i>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Quick Actions -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6 card-hover">
                     <h3 class="text-lg font-medium text-gray-900 mb-4">My Subjects</h3>
                     <div class="space-y-3">
@@ -102,6 +116,18 @@
                         </a>
                     </div>
                 </div>
+
+                <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6 card-hover">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Attendance</h3>
+                    <div class="space-y-3">
+                        <a href="#" class="block w-full bg-orange-600 text-white text-center py-2 px-4 rounded-lg hover:bg-orange-700 transition-colors">
+                            <i class="bi bi-calendar-check me-2"></i>View Attendance
+                        </a>
+                        <p class="text-sm text-gray-600 mt-2">
+                            Check your attendance records for all subjects.
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <!-- Recent Activities -->
@@ -121,6 +147,13 @@
                             <span class="text-sm">Grades for previous semester have been published</span>
                         </div>
                         <span class="text-xs text-gray-500">Recent</span>
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-b">
+                        <div class="flex items-center">
+                            <i class="bi bi-info-circle text-blue-500 me-3"></i>
+                            <span class="text-sm">Your attendance rate is {{ $attendancePercentage ?? 0 }}%</span>
+                        </div>
+                        <span class="text-xs text-gray-500">Current</span>
                     </div>
                     <div class="flex items-center justify-between py-2">
                         <div class="flex items-center">

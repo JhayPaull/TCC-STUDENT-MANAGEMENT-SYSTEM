@@ -15,6 +15,7 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\InstructorController;
 use App\Http\Controllers\RegistrarController;
 use App\Http\Controllers\YearSubjectController;
+use App\Http\Controllers\AttendanceController; // Added Attendance Controller
 use App\Models\Student;
 use App\Models\User;
 use App\Models\Enrollment;
@@ -313,8 +314,11 @@ Route::middleware([
     Route::get('/student/{id}', [StudentController::class, 'showGrades'])->name('student.show');
     
     // Student Portal Routes
-    Route::prefix('student')->name('student.')->group(function () {
+    Route::prefix('student')->name('student.')->middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
         Route::get('/subjects', [StudentController::class, 'mySubjects'])->name('subjects');
+        Route::get('/enroll', [StudentController::class, 'enroll'])->name('enroll');
+        Route::post('/enroll', [StudentController::class, 'processEnroll'])->name('enroll.process');
+        Route::get('/attendance', [StudentController::class, 'attendance'])->name('attendance');
         Route::get('/course-history', [StudentController::class, 'courseHistory'])->name('course-history');
         Route::get('/complaints', [StudentController::class, 'complaints'])->name('complaints');
         Route::get('/community', [StudentController::class, 'community'])->name('community');
@@ -410,6 +414,7 @@ Route::middleware([
     // Year Subjects routes (Admin and Registrar only)
     Route::middleware(['admin.or.registrar'])->group(function () {
         Route::resource('year-subjects', YearSubjectController::class);
+        Route::get('/year-subjects/subjects-by-department', [YearSubjectController::class, 'getSubjectsByDepartment'])->name('year-subjects.subjects-by-department');
     });
     
     // Section Management routes
@@ -417,4 +422,28 @@ Route::middleware([
     
     // Course Management routes
     Route::resource('courses', CourseController::class);
+
+    // Attendance module routes
+    Route::resource('attendance', AttendanceController::class);
+    Route::get('/attendance/student/{studentId}', [AttendanceController::class, 'studentAttendance'])->name('attendance.student');
+    Route::get('/attendance/subject/{subjectId}', [AttendanceController::class, 'subjectAttendance'])->name('attendance.subject');
+    
+    // Custom logout route for instructors to prevent 419 errors
+    Route::post('/instructor/logout', function () {
+        auth()->guard('web')->logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+        
+        return redirect('/');
+    })->name('instructor.logout');
+    
+    // Custom logout route to prevent 419 errors
+    Route::post('/logout', function () {
+        auth()->guard('web')->logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+        
+        return redirect('/');
+    })->name('custom.logout');
+
 });

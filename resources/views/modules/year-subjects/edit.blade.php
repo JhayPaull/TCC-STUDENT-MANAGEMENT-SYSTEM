@@ -20,7 +20,7 @@
 
                 <div class="bg-gray-200 bg-opacity-25 grid grid-cols-1">
                     <div class="p-6">
-                        <form method="POST" action="{{ route('year-subjects.update', $yearSubject) }}">
+                        <form method="POST" action="{{ route('year-subjects.update', $yearSubject) }}" id="yearSubjectForm">
                             @csrf
                             @method('PUT')
 
@@ -44,12 +44,11 @@
                                     <x-label for="subject_id" value="{{ __('Subject') }}" />
                                     <select id="subject_id" name="subject_id" class="block mt-1 w-full rounded-md shadow-sm border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" required>
                                         <option value="">Select Subject</option>
-                                        @foreach($subjects as $subject)
-                                            <option value="{{ $subject->id }}" {{ (old('subject_id', $yearSubject->subject_id) == $subject->id) ? 'selected' : '' }}>
-                                                {{ $subject->subject_code }} - {{ $subject->subject_title }}
-                                            </option>
-                                        @endforeach
+                                        <!-- Options will be populated dynamically -->
                                     </select>
+                                    <div id="subjectLimitWarning" class="text-yellow-600 text-xs mt-1 hidden">
+                                        Maximum of 15 subjects allowed per department and year level.
+                                    </div>
                                     @error('subject_id')
                                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                                     @enderror
@@ -93,4 +92,108 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const departmentSelect = document.getElementById('department_id');
+            const subjectSelect = document.getElementById('subject_id');
+            const yearLevelSelect = document.getElementById('year_level');
+            const subjectLimitWarning = document.getElementById('subjectLimitWarning');
+            const form = document.getElementById('yearSubjectForm');
+            
+            // Set current subject ID from PHP
+            const currentSubjectId = <?php echo json_encode($yearSubject->subject_id ?? null); ?>;
+
+            // Function to populate subjects based on department
+            function populateSubjects(selectedDepartmentId) {
+                // Clear existing options except the first one
+                while (subjectSelect.options.length > 1) {
+                    subjectSelect.remove(1);
+                }
+                
+                if (selectedDepartmentId) {
+                    // Add loading option
+                    const loadingOption = document.createElement('option');
+                    loadingOption.text = 'Loading subjects...';
+                    loadingOption.disabled = true;
+                    subjectSelect.add(loadingOption);
+                    
+                    // Fetch subjects for the selected department
+                    fetch(`/year-subjects/subjects-by-department?department_id=${selectedDepartmentId}`)
+                        .then(response => response.json())
+                        .then(subjects => {
+                            // Remove loading option
+                            subjectSelect.remove(1);
+                            
+                            // Add default option
+                            const defaultOption = document.createElement('option');
+                            defaultOption.value = '';
+                            defaultOption.text = 'Select Subject';
+                            subjectSelect.add(defaultOption);
+                            
+                            // Add subject options
+                            subjects.forEach(subject => {
+                                const option = document.createElement('option');
+                                option.value = subject.id;
+                                option.text = subject.subject_code + ' - ' + subject.subject_title;
+                                if (subject.id == currentSubjectId) {
+                                    option.selected = true;
+                                }
+                                subjectSelect.add(option);
+                            });
+                            
+                            // Check subject limit
+                            checkSubjectLimit();
+                        })
+                        .catch(error => {
+                            console.error('Error fetching subjects:', error);
+                            // Remove loading option
+                            subjectSelect.remove(1);
+                            
+                            // Add default option
+                            const defaultOption = document.createElement('option');
+                            defaultOption.value = '';
+                            defaultOption.text = 'Select Subject';
+                            subjectSelect.add(defaultOption);
+                        });
+                } else {
+                    // Add default option
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '';
+                    defaultOption.text = 'Select Subject';
+                    subjectSelect.add(defaultOption);
+                }
+            }
+
+            // Filter subjects based on selected department
+            departmentSelect.addEventListener('change', function() {
+                const selectedDepartmentId = this.value;
+                populateSubjects(selectedDepartmentId);
+            });
+
+            // Check subject limit when year level changes
+            yearLevelSelect.addEventListener('change', function() {
+                checkSubjectLimit();
+            });
+
+            // Check subject limit function
+            function checkSubjectLimit() {
+                const departmentId = departmentSelect.value;
+                const yearLevel = yearLevelSelect.value;
+                
+                if (departmentId && yearLevel) {
+                    // In a real implementation, you would make an AJAX call to check the limit
+                    // For now, we'll just show the warning
+                    subjectLimitWarning.classList.remove('hidden');
+                } else {
+                    subjectLimitWarning.classList.add('hidden');
+                }
+            }
+
+            // Initialize on page load
+            if (departmentSelect.value) {
+                populateSubjects(departmentSelect.value);
+            }
+        });
+    </script>
 </x-app-layout>

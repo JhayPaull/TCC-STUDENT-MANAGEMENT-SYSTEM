@@ -75,14 +75,14 @@
                             Settings</a>
                     </li>
                     <li>
-                        <a href="{{ route('logout') }}" class="ti-dropdown-item flex items-center py-2 px-3 rounded-md hover:bg-gray-100"
+                        <a href="{{ route('custom.logout') }}" class="ti-dropdown-item flex items-center py-2 px-3 rounded-md hover:bg-gray-100"
                             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                             <i class="fe fe-lock p-1 rounded-full bg-primary/10 text-primary ut me-2 text-[1rem]"></i>
                             <span>
                                 Logout
                             </span>
                         </a>
-                        <form id="logout-form" method="POST" action="{{ route('logout') }}" style="display: none;">
+                        <form id="logout-form" method="POST" action="{{ route('custom.logout') }}" style="display: none;">
                             @csrf
                         </form>
                     </li>

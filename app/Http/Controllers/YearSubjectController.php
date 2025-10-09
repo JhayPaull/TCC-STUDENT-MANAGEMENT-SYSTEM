@@ -40,6 +40,13 @@ class YearSubjectController extends Controller
             'academic_year' => 'required|string|max:9', // e.g., 2025-2026
         ]);
 
+        // Check if the maximum number of subjects (15) has been reached for this department and year level
+        if (YearSubject::hasReachedLimit($request->department_id, $request->year_level)) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['subject_id' => 'Maximum of 15 subjects allowed for this department and year level.']);
+        }
+
         YearSubject::create($request->all());
 
         return redirect()->route('year-subjects.index')
@@ -76,6 +83,16 @@ class YearSubjectController extends Controller
             'academic_year' => 'required|string|max:9', // e.g., 2025-2026
         ]);
 
+        // Check if the maximum number of subjects (15) has been reached for this department and year level
+        // But allow updating if it's the same subject
+        if ($yearSubject->department_id != $request->department_id || $yearSubject->year_level != $request->year_level) {
+            if (YearSubject::hasReachedLimit($request->department_id, $request->year_level)) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['subject_id' => 'Maximum of 15 subjects allowed for this department and year level.']);
+            }
+        }
+
         $yearSubject->update($request->all());
 
         return redirect()->route('year-subjects.index')
@@ -91,5 +108,15 @@ class YearSubjectController extends Controller
 
         return redirect()->route('year-subjects.index')
             ->with('success', 'Year subject deleted successfully!');
+    }
+
+    /**
+     * Get subjects by department for dynamic loading
+     */
+    public function getSubjectsByDepartment(Request $request)
+    {
+        $departmentId = $request->get('department_id');
+        $subjects = Subject::where('department_id', $departmentId)->get();
+        return response()->json($subjects);
     }
 }

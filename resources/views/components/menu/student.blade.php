@@ -9,6 +9,18 @@
     </a>
 </li>
 <li class="slide">
+    <a href="{{ route('student.enroll') }}" class="side-menu__item {{ request()->routeIs('student.enroll') ? 'active' : '' }}">
+        <i class="w-6 h-4 side-menu__icon bi bi-person-plus" style="color: #6366f1;"></i>
+        <span class="side-menu__label">Enroll Subjects</span>
+    </a>
+</li>
+<li class="slide">
+    <a href="{{ route('student.attendance') }}" class="side-menu__item {{ request()->routeIs('student.attendance') ? 'active' : '' }}">
+        <i class="w-6 h-4 side-menu__icon bi bi-calendar-check" style="color: #6366f1;"></i>
+        <span class="side-menu__label">My Attendance</span>
+    </a>
+</li>
+<li class="slide">
     <a href="{{ route('student.course-history') }}" class="side-menu__item {{ request()->routeIs('student.course-history') ? 'active' : '' }}">
         <i class="w-6 h-4 side-menu__icon bi bi-clock-history" style="color: #6366f1;"></i>
         <span class="side-menu__label">Course History</span>
@@ -43,9 +55,9 @@
     </a>
 </li>
 <li class="slide">
-    <form method="POST" action="{{ route('logout') }}" x-data style="margin: 0;">
+    <form method="POST" action="{{ route('custom.logout') }}" x-data style="margin: 0;">
         @csrf
-        <a href="{{ route('logout') }}" 
+        <a href="{{ route('custom.logout') }}" 
            @click.prevent="$root.submit();" 
            class="side-menu__item logout-button">
             <i class="w-6 h-4 side-menu__icon bi bi-box-arrow-right" style="color: #ef4444;"></i>
