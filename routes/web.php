@@ -401,6 +401,7 @@ Route::middleware([
     // Student and Faculty Creation routes (Admin and Registrar only)
     Route::middleware(['admin.or.registrar'])->group(function () {
         Route::get('/user-creation-dashboard', [RegistrarController::class, 'userCreationDashboard'])->name('registrar.user-creation-dashboard');
+        Route::post('/create-user', [RegistrarController::class, 'createUser'])->name('registrar.create-user');
         Route::post('/create-student', [RegistrarController::class, 'createStudent'])->name('registrar.create-student');
         Route::post('/create-faculty', [RegistrarController::class, 'createFaculty'])->name('registrar.create-faculty');
     });

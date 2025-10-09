@@ -203,18 +203,44 @@ class RegistrarController extends Controller
     }
 
     /**
-     * Create a new student with auto-generated ID and password
+     * Create a new user (student or faculty) with auto-generated ID and password
      */
-    public function createStudent(Request $request)
+    public function createUser(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'gender' => 'required|string|in:Male,Female',
-            'dob' => 'required|date',
-            'age' => 'required|integer|min:16|max:100',
+            'role' => 'required|in:Student,Faculty',
             'department_id' => 'required|exists:departments,id',
+            // Student-specific validation
+            'gender' => 'nullable|required_if:role,Student|in:Male,Female',
+            'dob' => 'nullable|required_if:role,Student|date',
+            'age' => 'nullable|required_if:role,Student|integer|min:16|max:100',
         ]);
+
+        if ($request->role === 'Student') {
+            return $this->createStudent($request);
+        } else {
+            return $this->createFaculty($request);
+        }
+    }
+
+    /**
+     * Create a new student with auto-generated ID and password
+     */
+    public function createStudent(Request $request)
+    {
+        // If called directly from the old route, validate differently
+        if ($request->route()->getName() === 'registrar.create-student') {
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|string|email|max:255|unique:users',
+                'gender' => 'required|string|in:Male,Female',
+                'dob' => 'required|date',
+                'age' => 'required|integer|min:16|max:100',
+                'department_id' => 'required|exists:departments,id',
+            ]);
+        }
 
         // Generate unique student ID and password
         $studentId = IdGenerationService::generateUniqueId('student');
@@ -257,11 +283,14 @@ class RegistrarController extends Controller
      */
     public function createFaculty(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'department_id' => 'required|exists:departments,id',
-        ]);
+        // If called directly from the old route, validate differently
+        if ($request->route()->getName() === 'registrar.create-faculty') {
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|string|email|max:255|unique:users',
+                'department_id' => 'required|exists:departments,id',
+            ]);
+        }
 
         // Generate unique faculty ID and password
         $facultyId = IdGenerationService::generateUniqueId('faculty');

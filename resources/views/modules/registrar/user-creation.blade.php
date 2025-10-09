@@ -10,122 +10,103 @@
             <!-- Include generated credentials component -->
             @include('components.generated-credentials')
             
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <!-- Student Creation Card -->
-                <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg">
-                    <div class="bg-blue-600 px-6 py-4">
-                        <h3 class="text-lg font-semibold text-white">Create New Student</h3>
-                        <p class="text-blue-100 text-sm">Auto-generate student ID and login credentials</p>
-                    </div>
-                    
-                    <div class="p-6">
-                        <form action="{{ route('registrar.create-student') }}" method="POST" class="space-y-4">
-                            @csrf
-                            
-                            <div>
-                                <label for="student_name" class="block text-sm font-medium text-gray-700">Full Name</label>
-                                <input type="text" id="student_name" name="name" required
-                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                       placeholder="Enter student's full name">
-                            </div>
-                            
-                            <div>
-                                <label for="student_email" class="block text-sm font-medium text-gray-700">Email Address</label>
-                                <input type="email" id="student_email" name="email" required
-                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                       placeholder="Enter student's email">
-                            </div>
-                            
-                            <div>
-                                <label for="student_gender" class="block text-sm font-medium text-gray-700">Gender</label>
-                                <select id="student_gender" name="gender" required
-                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                    <option value="">Select Gender</option>
-                                    <option value="Male">Male</option>
-                                    <option value="Female">Female</option>
-                                </select>
-                            </div>
-                            
-                            <div>
-                                <label for="student_dob" class="block text-sm font-medium text-gray-700">Date of Birth</label>
-                                <input type="date" id="student_dob" name="dob" required
-                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                       onchange="calculateAge('student_dob', 'student_age')">
-                            </div>
-                            
-                            <div>
-                                <label for="student_age" class="block text-sm font-medium text-gray-700">Age</label>
-                                <input type="number" id="student_age" name="age" readonly
-                                       class="mt-1 block w-full rounded-md border-gray-300 bg-gray-50 shadow-sm">
-                            </div>
-                            
-                            <div>
-                                <label for="student_department" class="block text-sm font-medium text-gray-700">Department</label>
-                                <select id="student_department" name="department_id" required
-                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                    <option value="">Select Department</option>
-                                    @foreach($departments as $department)
-                                        <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            
-                            <div class="pt-4">
-                                <button type="submit" 
-                                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                                    <i class="bi bi-person-plus mr-2"></i>
-                                    Create Student Account
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+            <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg">
+                <div class="bg-blue-600 px-6 py-4">
+                    <h3 class="text-lg font-semibold text-white">Create New User</h3>
+                    <p class="text-blue-100 text-sm">Create student or faculty accounts with auto-generated credentials</p>
                 </div>
                 
-                <!-- Faculty Creation Card -->
-                <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg">
-                    <div class="bg-purple-600 px-6 py-4">
-                        <h3 class="text-lg font-semibold text-white">Create New Faculty/Instructor</h3>
-                        <p class="text-purple-100 text-sm">Auto-generate faculty ID and login credentials</p>
-                    </div>
-                    
-                    <div class="p-6">
-                        <form action="{{ route('registrar.create-faculty') }}" method="POST" class="space-y-4">
-                            @csrf
-                            
-                            <div>
-                                <label for="faculty_name" class="block text-sm font-medium text-gray-700">Full Name</label>
-                                <input type="text" id="faculty_name" name="name" required
-                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
-                                       placeholder="Enter faculty's full name">
+                <div class="p-6">
+                    @if ($errors->any())
+                        <div class="mb-4">
+                            <div class="font-medium text-red-600">Whoops! Something went wrong.</div>
+                            <ul class="mt-3 list-disc list-inside text-sm text-red-600">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form action="{{ route('registrar.create-user') }}" method="POST" class="space-y-6">
+                        @csrf
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-gray-700">Full Name <span class="text-red-500">*</span></label>
+                                    <input type="text" id="name" name="name" required
+                                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                           placeholder="Enter user's full name" value="{{ old('name') }}">
+                                </div>
+                                
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700">Email Address <span class="text-red-500">*</span></label>
+                                    <input type="email" id="email" name="email" required
+                                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                           placeholder="Enter user's email" value="{{ old('email') }}">
+                                </div>
+                                
+                                <div>
+                                    <label for="role" class="block text-sm font-medium text-gray-700">User Role <span class="text-red-500">*</span></label>
+                                    <select id="role" name="role" required
+                                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                        <option value="">Select Role</option>
+                                        <option value="Student" {{ old('role') == 'Student' ? 'selected' : '' }}>Student</option>
+                                        <option value="Faculty" {{ old('role') == 'Faculty' ? 'selected' : '' }}>Faculty/Instructor</option>
+                                    </select>
+                                </div>
                             </div>
                             
-                            <div>
-                                <label for="faculty_email" class="block text-sm font-medium text-gray-700">Email Address</label>
-                                <input type="email" id="faculty_email" name="email" required
-                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500"
-                                       placeholder="Enter faculty's email">
+                            <div class="space-y-4">
+                                <div id="student-fields">
+                                    <div>
+                                        <label for="student_gender" class="block text-sm font-medium text-gray-700">Gender</label>
+                                        <select id="student_gender" name="gender"
+                                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                            <option value="">Select Gender</option>
+                                            <option value="Male" {{ old('gender') == 'Male' ? 'selected' : '' }}>Male</option>
+                                            <option value="Female" {{ old('gender') == 'Female' ? 'selected' : '' }}>Female</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="student_dob" class="block text-sm font-medium text-gray-700">Date of Birth</label>
+                                        <input type="date" id="student_dob" name="dob"
+                                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                               onchange="calculateAge('student_dob', 'student_age')" value="{{ old('dob') }}">
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="student_age" class="block text-sm font-medium text-gray-700">Age</label>
+                                        <input type="number" id="student_age" name="age" readonly
+                                               class="mt-1 block w-full rounded-md border-gray-300 bg-gray-50 shadow-sm" value="{{ old('age') }}">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label for="department_id" class="block text-sm font-medium text-gray-700">Department <span class="text-red-500">*</span></label>
+                                    <select id="department_id" name="department_id" required
+                                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                        <option value="">Select Department</option>
+                                        @foreach($departments as $department)
+                                            <option value="{{ $department->id }}" {{ old('department_id') == $department->id ? 'selected' : '' }}>
+                                                {{ $department->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
                             </div>
-                            
-                            <div>
-                                <label for="faculty_department" class="block text-sm font-medium text-gray-700">Department</label>
-                                <select id="faculty_department" name="department_id" required
-                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500">
-                                    <option value="">Select Department</option>
-                                    @foreach($departments as $department)
-                                        <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            
-                            <div class="pt-4 mt-16">
-                                <button type="submit" 
-                                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
-                                    <i class="bi bi-person-badge mr-2"></i>
-                                    Create Faculty Account
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        </div>
+                        
+                        <div class="pt-4">
+                            <button type="submit" 
+                                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                <i class="bi bi-person-plus mr-2"></i>
+                                Create User Account
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
             
@@ -171,5 +152,22 @@
             
             ageInput.value = age;
         }
+        
+        // Show/hide student-specific fields based on role selection
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleSelect = document.getElementById('role');
+            const studentFields = document.getElementById('student-fields');
+            
+            function toggleStudentFields() {
+                if (roleSelect.value === 'Student') {
+                    studentFields.style.display = 'block';
+                } else {
+                    studentFields.style.display = 'none';
+                }
+            }
+            
+            roleSelect.addEventListener('change', toggleStudentFields);
+            toggleStudentFields(); // Initialize on page load
+        });
     </script>
 </x-app-layout>
