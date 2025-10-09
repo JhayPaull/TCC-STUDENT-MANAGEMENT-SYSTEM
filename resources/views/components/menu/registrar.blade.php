@@ -26,6 +26,12 @@
     <span class="category-name">MANAGE ENTITIES</span>
 </li>
 <li class="slide">
+    <a href="{{ route('year-subjects.index') }}" class="side-menu__item">
+        <i class="w-6 h-4 side-menu__icon bi bi-calendar" style="color: #6366f1;"></i>
+        <span class="side-menu__label">Manage Year Subjects</span>
+    </a>
+</li>
+<li class="slide">
     <a href="{{ route('faculty.index') }}" class="side-menu__item">
         <i class="w-6 h-4 side-menu__icon bi bi-person-bounding-box" style="color: #6366f1;"></i>
         <span class="side-menu__label">Manage Faculty</span>
