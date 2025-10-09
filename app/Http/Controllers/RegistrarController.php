@@ -216,6 +216,7 @@ class RegistrarController extends Controller
             'gender' => 'nullable|required_if:role,Student|in:Male,Female',
             'dob' => 'nullable|required_if:role,Student|date',
             'age' => 'nullable|required_if:role,Student|integer|min:16|max:100',
+            'year_level' => 'nullable|required_if:role,Student|integer|min:1|max:4',
         ]);
 
         if ($request->role === 'Student') {
@@ -239,6 +240,7 @@ class RegistrarController extends Controller
                 'dob' => 'required|date',
                 'age' => 'required|integer|min:16|max:100',
                 'department_id' => 'required|exists:departments,id',
+                'year_level' => 'required|integer|min:1|max:4',
             ]);
         }
 
@@ -266,6 +268,7 @@ class RegistrarController extends Controller
             'age' => $request->age,
             'student_id' => $studentId,
             'department_id' => $request->department_id,
+            'year_level' => $request->year_level,
         ]);
 
         return redirect()->back()->with([

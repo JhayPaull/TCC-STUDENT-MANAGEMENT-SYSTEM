@@ -112,6 +112,19 @@
                                            readonly
                                            class="w-full px-3 py-2 border border-gray-300 bg-gray-50 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 </div>
+
+                                <div>
+                                    <label for="year_level" class="block text-sm font-medium text-gray-700 mb-2">Year Level <span class="text-red-500">*</span></label>
+                                    <select id="year_level" 
+                                            name="year_level" 
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <option value="">Select Year Level</option>
+                                        <option value="1" {{ old('year_level') == 1 ? 'selected' : '' }}>1st Year</option>
+                                        <option value="2" {{ old('year_level') == 2 ? 'selected' : '' }}>2nd Year</option>
+                                        <option value="3" {{ old('year_level') == 3 ? 'selected' : '' }}>3rd Year</option>
+                                        <option value="4" {{ old('year_level') == 4 ? 'selected' : '' }}>4th Year</option>
+                                    </select>
+                                </div>
                             </div>
 
                             <div>

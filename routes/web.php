@@ -14,6 +14,7 @@ use App\Http\Controllers\SectionController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\InstructorController;
 use App\Http\Controllers\RegistrarController;
+use App\Http\Controllers\YearSubjectController;
 use App\Models\Student;
 use App\Models\User;
 use App\Models\Enrollment;
@@ -404,6 +405,11 @@ Route::middleware([
         Route::post('/create-user', [RegistrarController::class, 'createUser'])->name('registrar.create-user');
         Route::post('/create-student', [RegistrarController::class, 'createStudent'])->name('registrar.create-student');
         Route::post('/create-faculty', [RegistrarController::class, 'createFaculty'])->name('registrar.create-faculty');
+    });
+    
+    // Year Subjects routes (Admin and Registrar only)
+    Route::middleware(['admin.or.registrar'])->group(function () {
+        Route::resource('year-subjects', YearSubjectController::class);
     });
     
     // Section Management routes

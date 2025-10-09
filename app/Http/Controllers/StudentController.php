@@ -7,6 +7,7 @@ use App\Models\Grade;
 use App\Models\Subject;
 use App\Models\Enrollment;
 use App\Models\User;
+use App\Models\YearSubject;
 use App\Services\IdGenerationService;
 use App\Services\PasswordGenerationService;
 use Illuminate\Http\Request;
@@ -192,7 +193,14 @@ class StudentController extends Controller
                                     ->with(['subject', 'section', 'course'])
                                     ->get();
             
+            // Get year subjects for this student's department and year level
+            $yearSubjects = YearSubject::where('department_id', $student->department_id)
+                                     ->where('year_level', $student->year_level ?? 1)
+                                     ->with('subject')
+                                     ->get();
+            
             Log::info('Found ' . $enrollments->count() . ' enrollments for student: ' . $student->id);
+            Log::info('Found ' . $yearSubjects->count() . ' year subjects for student: ' . $student->id);
             
             // Get statistics for sidebar
             $stats = $this->getStudentStats($student);
@@ -201,20 +209,21 @@ class StudentController extends Controller
             Log::info('Rendering subjects view with data: ', [
                 'student_id' => $student->id,
                 'enrollments_count' => $enrollments->count(),
+                'year_subjects_count' => $yearSubjects->count(),
                 'stats' => $stats
             ]);
             
             // Try to render the full subjects view, fallback to minimal if there are issues
             try {
                 return view('modules.student.subjects', array_merge(
-                    compact('enrollments', 'student'),
+                    compact('enrollments', 'student', 'yearSubjects'),
                     $stats
                 ));
             } catch (Exception $viewException) {
                 Log::error('Error rendering full subjects view: ' . $viewException->getMessage());
                 // Fallback to minimal view
                 return view('modules.student.subjects-minimal', array_merge(
-                    compact('enrollments', 'student'),
+                    compact('enrollments', 'student', 'yearSubjects'),
                     $stats,
                     ['error' => 'There was an issue loading the full subjects page.']
                 ));
@@ -225,6 +234,7 @@ class StudentController extends Controller
             return view('modules.student.subjects-minimal', [
                 'student' => null,
                 'enrollments' => collect(),
+                'yearSubjects' => collect(),
                 'error' => 'An error occurred while loading your subjects. Please try again later.'
             ]);
         }
