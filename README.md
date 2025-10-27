@@ -54,7 +54,3 @@ php artisan migrate
 
 # Start the server
 php artisan serve
-```
----
-### 👥 Contributors
-- Rj Belleza - *Developer*
